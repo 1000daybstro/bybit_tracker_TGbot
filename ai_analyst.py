@@ -24,7 +24,7 @@ from bybit_client import BybitAPIError, BybitClient, Candle
 
 logger = logging.getLogger(__name__)
 
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 FIB_RATIOS: tuple[float, ...] = (0.236, 0.382, 0.500, 0.618, 0.786)
 FIB_COLORS: tuple[str, ...] = ("#38bdf8", "#818cf8", "#facc15", "#fb923c", "#f472b6")
 
@@ -39,10 +39,10 @@ class TradeAnalysis(BaseModel):
     trend_4h: str = Field(..., description="Краткая оценка тренда на 4H таймфрейме на русском")
     trend_1h: str = Field(..., description="Краткая оценка тренда на 1H таймфрейме на русском")
     action: Literal["LONG", "SHORT", "WAIT"]
-    confidence: int = Field(..., ge=1, le=10)
-    entry_price: float = Field(..., gt=0)
-    stop_loss: float = Field(..., gt=0)
-    take_profit: float = Field(..., gt=0)
+    confidence: int = Field(..., description="Уверенность от 1 до 10")
+    entry_price: float = Field(..., description="Цена входа (должна быть больше 0)")
+    stop_loss: float = Field(..., description="Цена Stop Loss (должна быть больше 0)")
+    take_profit: float = Field(..., description="Цена Take Profit (должна быть больше 0)"
     risk_reward: str = Field(..., description="Соотношение риск/прибыль, например '1:2.5'")
     summary: str = Field(..., description="Краткий технический вывод и обоснование на русском")
 
