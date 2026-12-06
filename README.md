@@ -75,3 +75,31 @@ python main.py
 - **Mini App / API:** `http://localhost:8000` (uses fallback test user ID `123456789` when opened in a regular desktop browser)
 - **Bot commands:** `/start`, `/price`
 - Press `Ctrl+C` to gracefully shut down all services.
+- ## Architecture
+
+```mermaid
+flowchart LR
+    TG[Telegram User / Mini App] -->|Commands & Webhooks| BOT[aiogram 3 Polling]
+    TG -->|HTTPS REST / Static| API[FastAPI + Uvicorn :8000]
+    WORKER[Async Alert Worker] -->|Every 5s| BYBIT[(Bybit Public API v5)]
+    WORKER -->|Every 20s| DEX[(DexScreener Solana API)]
+    BOT & API & WORKER <--> DB[(SQLite / aiosqlite)]
+    WORKER -->|Price & Listing Alerts| TG
+```
+
+## Quick Start with Docker
+
+1. Clone the repository and prepare environment variables:
+   ```bash
+   cp .env.example .env
+   touch tracker.db
+   ```
+2. Fill in `BOT_TOKEN` and `WEBAPP_URL` in `.env`.
+3. Build and run the container in background:
+   ```bash
+   docker compose up -d --build
+   ```
+4. View real-time logs:
+   ```bash
+   docker compose logs -f
+   ```
