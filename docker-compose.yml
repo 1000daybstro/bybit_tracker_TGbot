@@ -1,0 +1,19 @@
+services:
+  bybit-tracker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bybit-crypto-tracker
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${WEBAPP_PORT:-8000}:8000"
+    volumes:
+      # Сохраняем базу данных при перезапуске контейнера
+      - ./data:/app/data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
